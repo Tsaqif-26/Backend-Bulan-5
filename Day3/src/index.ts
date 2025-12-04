@@ -1,4 +1,8 @@
-// import express, { type Application, type Request, type Response } from 'express';
+// import express, { type Application, type NextFunction, type Request, type Response } from 'express';
+// import morgan from 'morgan';
+// import cors from 'cors';
+// import helmet from 'helmet';
+// import { body, param, validationResult, type ValidationChain } from 'express-validator';
 // import dotenv from 'dotenv';
 
 // dotenv.config()
@@ -7,21 +11,147 @@
 // const HOST = process.env.HOST
 // const PORT = process.env.PORT
 
+// interface CustomRequest extends Request {
+//   startTime?: number
+// }
+
+// app.use(helmet())
+// app.use(cors())
+// app.use(morgan('dev'))
 // app.use(express.json())
 
-// let products = [
+// app.use((req: CustomRequest, _res: Response, next: NextFunction) => {
+//   console.log(`Request masuk: ${req.method} ${req.path}`);
+//   req.startTime = Date.now()
+//   next()
+// })
+
+// app.use((req: Request, res: Response, next: NextFunction) => {
+//   const apiKey = req.headers['x-api-key']
+//   if(!apiKey) {
+//     return res.status(401).json({
+//       success: false,
+//       message: 'Header X-API-KEY wajib diisi untuk mengakses API'
+//     })
+//   }
+
+//   if(apiKey !== 'katasandi123') {
+//     return res.status(401).json({
+//       success: false,
+//       message: 'API Key tidak valid'
+//     })
+//   }
+//   next()
+// })
+
+// interface Products {
+//   id: number,
+//   nama: string,
+//   deskripsi: string,
+//   harga: number
+// }
+
+// let products: Products[] = [
 //   { id: 1, nama: "Laptop Gaming", deskripsi: "Intel i7, RTX 3060", harga: 15000000 },
 //   { id: 2, nama: "Keyboard Mekanikal", deskripsi: "Blue Switch, RGB", harga: 800000 },
 //   { id: 3, nama: "Mouse Wireless", deskripsi: "Ergonomic, Silent Click", harga: 300000 }
 // ];
 
+// interface ApiResponse {
+//    success: boolean;
+//   message: string;
+//   data?: unknown;
+//   pagination?: {
+//     page: number;
+//     limit: number;
+//     total: number;
+//   };
+//   errors?: Array<{
+//     field: string;
+//     message: string;
+//   }> | { stack?: string };
+// }
+
+// const successResponse = (
+//   res: Response,
+//   message: string,
+//   data: unknown | null,
+//   pagination: { page: number; limit: number; total: number} | null = null,
+//   statusCode: number = 200
+// ) => { 
+//   const response: ApiResponse = {
+//     success: true,
+//     message,
+//   };
+
+//   if (data !== null) response.data = data;
+//   if (pagination) response.pagination = pagination;
+
+//   return res.status(statusCode).json(response);
+// };
+
+// const errorResponse = (
+//   res: Response,
+//   message: string,
+//   statusCode: number = 400,
+//   errors: Array<{ field: string; message: string }> | { stack?: string } | null = null
+// ) => {
+//   const response: ApiResponse = {
+//     success: false,
+//     message,
+//   };
+
+//   if (errors) response.errors = errors;
+
+//   return res.status(statusCode).json(response);
+// };
+
+// const validate = (validations: ValidationChain[]) => {
+//   return async (req: Request, res: Response, next: NextFunction) => {
+//     await Promise.all(validations.map(validation => validation.run(req)))
+
+//     const errors = validationResult(req)
+//     if(!errors.isEmpty()) {
+//       return next()
+//     }
+
+//     const errorList = errors.array().map(err => ({
+//       field: err.type === 'field' ? err.path : 'unknown',
+//       message: err.msg
+//     }));
+
+//     return errorResponse(res, 'Validasi gagal', 400, errorList);
+//   }
+// }
+
+// const createProductValidation = [
+//   body('nama')
+//     .trim()
+//     .notEmpty().withMessage('Nama produk wajib diisi')
+//     .isLength({ min: 3 }).withMessage('Nama produk minimal 3 karakter'),
+  
+//   body('deskripsi')
+//     .trim()
+//     .notEmpty().withMessage('Deskripsi wajib diisi'),
+  
+//   body('harga')
+//     .isNumeric().withMessage('Harga harus angka')
+//     .custom(value => value > 0).withMessage('Harga harus lebih dari 0')
+// ];
+
+// // Validasi untuk GET by ID produk
+// const getProductByIdValidation = [
+//   param('id')
+//     .isNumeric().withMessage('ID harus angka')
+// ];
+
 // // Route 1
 // app.get('/', (_req: Request, res: Response) => {
-//     res.json({
-//         message: "Selamat datang di API E-Commerce!",
-//         hari: 3, 
-//         status: "Server hidup!"
-//     })
+//     successResponse(
+//       res,
+//       "Selamat datang di API E-Commerce!",
+//       { hari: 3, status: "Server hidup!" }
+//     )
 // })
 
 // // Route 2
@@ -34,28 +164,30 @@
 // })
 
 // // Route 3
-// app.get('/api/products/:id', (req: Request, res: Response) => {
+// app.get('/api/products/:id', validate(getProductByIdValidation)), (req: Request, res: Response) => {
 //     if(!req.params.id) {
-//         res.json({
-//             message: "Parameter Gak ada"
-//         })
-//         return
+//        return errorResponse(
+//         res,
+//         "Parameter Gak ada"
+//        )
 //     }
+
 //     const id = parseInt(req.params.id)
 //     const product = products.find(p => p.id === id)
 
 //     if(!product) {
-//         res.json({
-//             status: false,
-//             message: "Produk gak ditemukan"
-//         })
+//         return errorResponse(
+//           res,
+//           "Produk Gak ditemukan"
+//         )
 //     }
 
-//     res.json({
-//         status: true,
-//         data: product
-//     })
-// })
+//     successResponse(
+//       res,
+//       "Produk berhasil ditemukan",
+//       product
+//     )
+// }
 
 // // Route 4
 // app.get('/api/search', (req: Request, res: Response) => {
@@ -80,16 +212,16 @@
 // });
 
 // // Route 5
-// app.post('/api/products', (req: Request, res: Response) => {
+// app.post('/api/products', validate(createProductValidation), (req: Request, res: Response) => {
 //   const { nama, deskripsi, harga } = req.body;
 
 //     //Opsi 1
-//     if(harga !== typeof 'number') {
-//         res.json({
-//             status: false,
-//             message: "Harga harus berupa angka bukan string"
-//         })
-//     }
+//     // if(harga !== typeof 'number') {
+//     //     res.json({
+//     //         status: false,
+//     //         message: "Harga harus berupa angka bukan string"
+//     //     })
+//     // }
 
 //     //Opsi 2
 // //   let number
@@ -106,13 +238,14 @@
 
 //   products.push(newProduct);
 
-//   res.status(201).json({
-//     success: true,
-//     message: "Produk berhasil ditambahkan",
-//     data: products
-//   });
-// });
-
+//  successResponse(
+//   res,
+//   "Produk Baru Ditambahkan",
+//   products,
+//   null,
+//   201
+//  )
+// })
 // // Route 6
 // app.put('/api/products/:id', (req: Request, res: Response) => {
 
@@ -165,12 +298,43 @@
 //   });
 // });
 
+// const asyncHandler = (fn: Function) => {
+//   return (req: Request, res: Response, next: NextFunction) => {
+//     Promise.resolve(fn(req, res, next)).catch(next);
+//   };
+// };
+
+// app.get('/api/async',asyncHandler (async (_req: Request, res: Response) => {
+//   await new Promise(resolve => setTimeout(resolve, 100));
+//   successResponse(res, "Async berhasil!", null)
+// }))
+
+// app.get(/.*/, (req: Request, _res: Response) => {
+//   throw new Error(`Route ${req.originalUrl} tidak ditemukan`);
+// })
+
+// app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+//   console.error('ERROR:', err.message);
+
+//   const statusCode = err.message.includes('tidak ditemukan') ? 404 : 400;
+
+//   errorResponse(res,
+//     err.message || 'Terjadi kesalahan server', 
+//     statusCode, 
+//     process.env.NODE_ENV === 'development' ? { stack: err.stack } as { stack?: string } : null
+//   );
+// });
+
 // app.listen(PORT, () => {
 //     console.log(`Server running at ${HOST}:${PORT}`);
 // })  
 
 
-import express, { type Application, type Request, type Response } from 'express';
+import express, { type Application, type NextFunction, type Request, type Response } from 'express';
+import morgan from 'morgan';
+import cors from 'cors';
+import helmet from 'helmet';
+import { body, param, validationResult, type ValidationChain } from 'express-validator';
 import dotenv from 'dotenv';
 
 dotenv.config()
@@ -179,13 +343,141 @@ const app: Application = express()
 const HOST = process.env.HOST
 const PORT = process.env.PORT
 
+interface CustomRequest extends Request {
+  startTime?: number
+}
+
+app.use(helmet())
+app.use(cors())
+app.use(morgan('dev'))
 app.use(express.json())
 
-let food = [
+   app.use((req: CustomRequest, _res: Response, next: NextFunction) => {
+  console.log(`Request masuk: ${req.method} ${req.path}`);
+  req.startTime = Date.now()
+  next()
+})
+
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const apiKey = req.headers['x-api-key']
+  if(!apiKey) {
+    return res.status(401).json({
+      success: false,
+      message: 'Header X-API-KEY wajib diisi untuk mengakses API'
+    })
+  }
+
+  if(apiKey !== 'secret123') {
+    return res.status(401).json({
+      success: false,
+      message: 'API Key tidak valid'
+    })
+  }
+  next()
+})
+
+interface Food {
+  id: number,
+  nama: string,
+  harga: number
+}
+
+let food: Food[] = [
   { id: 1, nama: "Nasi Pecel", harga: 15000 },
   { id: 2, nama: "Nasi Goreng", harga: 10000 },
   { id: 3, nama: "Nasi Padang", harga: 20000 }
 ];
+
+interface ApiResponse {
+   success: boolean;
+  message: string;
+  data?: unknown;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+  };
+  errors?: Array<{
+    field: string;
+    message: string;
+  }> | { stack?: string };
+}
+
+const successResponse = (
+  res: Response,
+  message: string,
+  data: unknown | null,
+  pagination: { page: number; limit: number; total: number} | null = null,
+  statusCode: number = 200
+) => { 
+  const response: ApiResponse = {
+    success: true,
+    message,
+  };
+
+  if (data !== null) response.data = data;
+  if (pagination) response.pagination = pagination;
+
+  return res.status(statusCode).json(response);
+};
+
+const errorResponse = (
+  res: Response,
+  message: string,
+  statusCode: number = 400,
+  errors: Array<{ field: string; message: string }> | { stack?: string } | null = null
+) => {
+  const response: ApiResponse = {
+    success: false,
+    message,
+  };
+
+  if (errors) response.errors = errors;
+
+  return res.status(statusCode).json(response);
+};
+
+const validate = (validations: ValidationChain[]) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    await Promise.all(validations.map(validation => validation.run(req)))
+
+    const errors = validationResult(req)
+    if(!errors.isEmpty()) {
+      return next()
+    }
+
+    const errorList = errors.array().map(err => ({
+      field: err.type === 'field' ? err.path : 'unknown',
+      message: err.msg
+    }));
+
+    return errorResponse(res, 'Validasi gagal', 400, errorList);
+  }
+}
+
+const createProductValidation = [
+  body('nama')
+    .trim()
+    .notEmpty().withMessage('Nama menu wajib diisi')
+    .isLength({ min: 3 }).withMessage('Nama menu minimal 3 karakter'),
+  
+  body('harga')
+    .isNumeric().withMessage('Harga harus angka')
+    .custom(value => value > 0).withMessage('Harga harus lebih dari 0')
+];
+
+const getProductByIdValidation = [
+  param('id')
+    .isNumeric().withMessage('ID harus angka')
+];
+
+app.get('/', (_req: Request, res: Response) => {
+    successResponse(
+      res,
+      "Selamat datang di API E-Commerce!",
+      { hari: 3, status: "Server hidup!" }
+    )
+})
 
 //Route 1
 app.get('/api/food', (_req: Request, res: Response) => {
@@ -197,28 +489,30 @@ app.get('/api/food', (_req: Request, res: Response) => {
 })
 
 //Route 2
-app.get('/api/food/:id', (req: Request, res: Response) => {
+app.get('/api/food/:id', validate(getProductByIdValidation)), (req: Request, res: Response) => {
     if(!req.params.id) {
-        res.json({
-            message: "Parameter Tidak ada"
-        })
-        return
+       return errorResponse(
+        res,
+        "Parameter Gak ada"
+       )
     }
+
     const id = parseInt(req.params.id)
-    const menu = food.find(f => f.id === id)
+    const menu = food.find(p => p.id === id)
 
     if(!menu) {
-        res.json({
-            status: false,
-            message: "Menu Tidak ditemukan"
-        })
+        return errorResponse(
+          res,
+          "menu Gak ada"
+        )
     }
 
-    res.json({
-        status: true,
-        data: menu
-    })
-})
+    successResponse(
+      res,
+      "Menu Tersedia",
+      menu
+    )
+}
 
 //Route 3
 app.get('/api/search', (req: Request, res: Response) => {
@@ -243,13 +537,15 @@ app.get('/api/search', (req: Request, res: Response) => {
 });
 
 //Route 4
-app.post('/api/food', (req: Request, res: Response) => {
+app.post('/api/food',validate(createProductValidation)), (req: Request, res: Response) => {
   const { nama, harga } = req.body;
 
-    let number
-  if(typeof harga === 'string') {
-    number = parseInt(harga) 
-  }
+    if(harga !== typeof 'number') {
+        res.json({
+            status: false,
+            message: "Harga harus berupa angka bukan string"
+        })
+    }
 
   const newMenu = {
     id: food.length + 1,
@@ -259,12 +555,14 @@ app.post('/api/food', (req: Request, res: Response) => {
 
   food.push(newMenu);
 
-  res.status(201).json({
-    success: true,
-    message: "Menu Baru Ditambahkan",
-    data: food
-  });
-});
+  successResponse(
+  res,
+  "Menu Baru Ditambahkan",
+  food,
+  null,
+  201
+ )
+}
 
 //Route 5
 app.put('/api/food/:id', (req: Request, res: Response) => {
@@ -316,6 +614,33 @@ app.delete('/api/food/:id', (req: Request, res: Response) => {
     message: "Menu sudah Terhapus",
     data: deleted[0]
   });
+});
+
+const asyncHandler = (fn: Function) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+};
+
+app.get('/api/async',asyncHandler (async (_req: Request, res: Response) => {
+  await new Promise(resolve => setTimeout(resolve, 100));
+  successResponse(res, "Async berhasil!", null)
+}))
+
+app.get(/.*/, (req: Request, _res: Response) => {
+  throw new Error(`Route ${req.originalUrl} tidak ditemukan`);
+})
+
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('ERROR:', err.message);
+
+  const statusCode = err.message.includes('tidak ditemukan') ? 404 : 400;
+
+  errorResponse(res,
+    err.message || 'Terjadi kesalahan server', 
+    statusCode, 
+    process.env.NODE_ENV === 'development' ? { stack: err.stack } as { stack?: string } : null
+  );
 });
 
 app.listen(PORT, () => {
