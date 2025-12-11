@@ -5,16 +5,16 @@ import { createProductValidation, getProductByIdValidation, validate } from '../
 
 const router = Router()
 
-router.get('/food', getAll)
+router.get('/', getAll)
 
-router.get('/food/:id', validate(getProductByIdValidation), getById)
+router.get('/:id', validate(getProductByIdValidation), getById)
 
-router.get('/food/search', search);
+router.get('/search', search);
 
-router.post('/food',validate(createProductValidation), create)
+router.post('/',validate(createProductValidation), create)
 
-router.put('/food/:id', update);
+router.put('/:id', update);
 
-router.delete('/food/:id', remove);
+router.delete('/:id', remove);
 
 export default router

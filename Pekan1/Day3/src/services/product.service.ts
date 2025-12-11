@@ -1,12 +1,20 @@
-import { food } from "../models/product.model"
+import type { Product } from "../generated/client"
+import { getPrisma } from "../prisma"
 
-export const getAllProducts = () => {
-    return { food: food, total: food.length };
+const prisma = getPrisma()
+
+export const getAllProducts = async (): Promise<{food: Product[], total: number}> => {
+    const food = await prisma.product.findMany()
+    const total =food.length
+
+    return {food, total}
 }
 
-export const getProductById = (id: string) => {
+export const getProductById = async (id: string): Promise<Product> => {
         const numId = parseInt(id)
-        const menu = food.find(p => p.id === numId)
+        const menu = await prisma.product.findUnique({
+          where: {id: numId}
+        })
         
         if(!menu) {
             throw new Error("Menu tidak ditemukan")
@@ -14,60 +22,52 @@ export const getProductById = (id: string) => {
         return menu;
 } 
 
-export const searchProducts = (name?: string, max_price?: string, min_price?: string) => {
+export const searchProducts = async (name?: string, max_price?: number, min_price?: number): Promise<Product[]> => {
 
-     let result = food;
-    
-      if (name) {
-        result = result.filter(f => 
-          f.nama.toLowerCase().includes((name as string).toLowerCase())
-        );
+    return await prisma.product.findMany({
+      where: {
+        ...(name && {
+          name: {
+          contains: name,
+          mode: 'insensitive'
+        }
+        }),
+        price: {
+          ...(min_price && { gte: min_price}),
+          ...(max_price && { lte: max_price})
+        }
       }
-
-      if (min_price) {
-       result = result.filter(f => f.harga >= Number(min_price));
-     }
-    
-      if (max_price) {
-        result = result.filter(f => f.harga <= Number(max_price));
-      }
-    return result
+    }) 
 }
 
-export const createProduct = (nama: string, harga: number) => {
-    const newMenu = {
-        id: food.length + 1,
-        nama,
-        harga
-      };
-    
-      food.push(newMenu);
+export const createProduct = async (data: {name: string, description: string, price: number, stock: number}): Promise<Product> => {
 
-      return food
+    return await prisma.product.create({
+      data: {
+        name: data.name,
+        description: data.description ?? null,
+        price: data.price,
+        stock: data.stock
+      }
+    }) // Alur aslinya
+
+// return await prisma.product.create({ data }) // Alur singkat, ini bisa dipakai karena nama variabel dan nama field di database sama
 }
 
-export const updateProduct = (id: string, data: any) => {
+export const updateProduct = async (id: string, data: Partial<Product>): Promise<Product> => {
+    await getProductById(id)
+
     const numId = parseInt(id);
-    const index = food.findIndex(f => f.id === numId);
-    
-      if (index === -1) {
-        throw new Error("Menu tidak ditemukan");
-      }
-    
-      food[index] = { ...food[index], ...data };
-
-        return food[index];
+   
+    return await prisma.product.update({
+      where: {id: numId},
+      data
+    })
 }
-
-export const deleteProduct = (id: string) => {  
+export const deleteProduct = async (id: string): Promise<Product> => {  
     const numId = parseInt(id);
-    const index = food.findIndex(f => f.id === numId);
-
-  if (index === -1) {
-    throw new Error("Menu tidak ditemukan");
-  }
-
-  const deleted = food.splice(index, 1);
-
-  return deleted
+   
+    return await prisma.product.delete({
+      where: {id: numId},
+    })
 }

@@ -1,0 +1,11 @@
+model Product {
+  id          Int      @id @default(autoincrement()) // Harus unik dan defaultnya auto increment
+  name        String
+  description String?  // Boleh null
+  price       Decimal  @db.Decimal(10, 2) 
+  stock       Int      @default(0) // Defaultnya 0
+  createdAt   DateTime @default(now()) // Defaultnya waktu sekarang
+  updatedAt   DateTime @updatedAt   // Update otomatis saat record diupdate
+
+  @@map("products") // Nama tabel di database
+}
