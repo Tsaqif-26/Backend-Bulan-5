@@ -1,34 +1,26 @@
-import type { Request, Response, NextFunction } from 'express';
-import { body, param,type ValidationChain, validationResult } from 'express-validator';
-import { errorResponse } from '../utils/response';
-
-export const validate = (validations: ValidationChain[]) => {
-  return async (req: Request, res: Response, next: NextFunction) => {
-    await Promise.all(validations.map(validation => validation.run(req)))
-
-    const errors = validationResult(req)
-    if(!errors.isEmpty()) {
-      return next()
-    }
-
-    const errorList = errors.array().map(err => ({
-      field: err.type === 'field' ? err.path : 'unknown',
-      message: err.msg
-    }));
-
-    return errorResponse(res, 'Validasi gagal', 400, errorList);
-  }
-}
+import { body, param } from "express-validator";
 
 export const createProductValidation = [
-  body('nama')
+  body('name')
     .trim()
     .notEmpty().withMessage('Nama menu wajib diisi')
     .isLength({ min: 3 }).withMessage('Nama menu minimal 3 karakter'),
+
+  body('description')
+    .trim()
+    .notEmpty().withMessage('Deskripsi menu wajib diisi'),
   
-  body('harga')
-    .isNumeric().withMessage('Harga harus angka')
-    .custom(value => value > 0).withMessage('Harga harus lebih dari 0')
+  body('price')
+    .isNumeric().withMessage('Harga harus angka').toFloat()
+    .custom(value => value > 0).withMessage('Harga harus lebih dari 0'),
+
+  body('stock')
+    .isNumeric().withMessage('Stock harus angka').toInt()
+    .custom(value => value > 0).withMessage('Stock harus lebih dari 0'),
+
+  body('categoryId')
+    .isNumeric().withMessage('ID Kategori harus angka').toInt()
+    .custom(value => value > 0).withMessage('ID kategori harus lebih dari 1'),
 ];
 
 export const getProductByIdValidation = [

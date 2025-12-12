@@ -4,6 +4,10 @@ model Product {
   description String?  // Boleh null
   price       Decimal  @db.Decimal(10, 2) 
   stock       Int      @default(0) // Defaultnya 0
+
+  categoryID  Int?     // Foreign key ke tabel category
+  category    Category? @relation(fields: [categoryID], references: [id])
+
   createdAt   DateTime @default(now()) // Defaultnya waktu sekarang
   updatedAt   DateTime @updatedAt   // Update otomatis saat record diupdate
 

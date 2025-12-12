@@ -43,11 +43,12 @@ export const search = async (req: Request, res: Response) => {
 }
 
 export const create = async (req: Request, res: Response) => {
-  const { nama, deskripsi, harga, stock } = req.body;
+  const { nama, deskripsi, harga, stock, categoryId } = req.body;
   const data = {
     nama: String(nama),
     harga: Number(harga),
     stock: Number(stock),
+    categoryId: Number(categoryId),
     ...(deskripsi && {deskripsi: deskripsi})  
   }
  
