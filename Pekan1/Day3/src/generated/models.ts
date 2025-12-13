@@ -9,5 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Category'
+export type * from './models/OrderItems'
+export type * from './models/Orders'
 export type * from './models/Product'
 export type * from './commonInputTypes'

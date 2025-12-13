@@ -4,6 +4,7 @@ model Category {
   products  Product[] // Relasi balik: 1 Kategori -> Banyak Produk
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete
 
   @@map("categories")
 }

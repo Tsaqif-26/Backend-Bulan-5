@@ -6,6 +6,8 @@ import { errorHandler } from './middleware/error.handler';
 import { successResponse } from './utils/response';
 import productRouter from './routes/product.route'
 import categoryRouter from './routes/category.route'
+import ordersRouter from './routes/orders.route'
+import orderItemsRouter from './routes/orderItems.route'
 
 const app: Application = express()
 
@@ -49,6 +51,8 @@ app.get('/', (_req: Request, res: Response) => {
 
 app.use('/api/food', productRouter)
 app.use('/api/category', categoryRouter)
+app.use('/api/orders', ordersRouter)
+app.use('/api/orderItems', orderItemsRouter)
 
 app.get(/.*/, (req: Request, _res: Response) => {
   throw new Error(`Route ${req.originalUrl} tidak ditemukan`);

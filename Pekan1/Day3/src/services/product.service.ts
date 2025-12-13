@@ -4,7 +4,9 @@ import { getPrisma } from "../prisma"
 const prisma = getPrisma()
 
 export const getAllProducts = async (): Promise<{food: Product[], total: number}> => {
-    const food = await prisma.product.findMany({ include: {category: true} })
+    const food = await prisma.product.findMany({ 
+        include: {category: true}, 
+        where: {deletedAt: null}})
     const total =food.length
 
     return {food, total}
@@ -13,7 +15,10 @@ export const getAllProducts = async (): Promise<{food: Product[], total: number}
 export const getProductById = async (id: string): Promise<Product> => {
         const numId = parseInt(id)
         const menu = await prisma.product.findUnique({
-          where: {id: numId},
+          where: {
+            id: numId,
+            deletedAt: null
+          },
           include: {category: true},
         })
         
@@ -36,7 +41,8 @@ export const searchProducts = async (name?: string, max_price?: number, min_pric
         price: {
           ...(min_price && { gte: min_price}),
           ...(max_price && { lte: max_price})
-        }
+        },
+        deletedAt: null
       },
       include: {category: true}
     }) 
@@ -63,14 +69,18 @@ export const updateProduct = async (id: string, data: Partial<Product>): Promise
     const numId = parseInt(id);
    
     return await prisma.product.update({
-      where: {id: numId},
+      where: {
+        id: numId,
+        deletedAt: null
+      },
       data
     })
 }
 export const deleteProduct = async (id: string): Promise<Product> => {  
     const numId = parseInt(id);
    
-    return await prisma.product.delete({
+    return await prisma.product.update({
       where: {id: numId},
+      data: {deletedAt: new Date()}
     })
 }

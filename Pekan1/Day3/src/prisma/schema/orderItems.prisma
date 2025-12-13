@@ -1,0 +1,12 @@
+model OrderItems {
+    id          Int @id @default(autoincrement())
+    orderId     Int
+    productId   Int
+    quantity    Decimal
+
+    orders      Orders @relation(fields: [orderId], references: [id])
+    products    Product @relation(fields: [productId], references: [id])
+    deletedAt   DateTime?
+
+    @@map("orderItems")
+}

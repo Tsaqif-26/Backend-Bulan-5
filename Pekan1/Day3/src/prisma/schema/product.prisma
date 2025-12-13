@@ -7,9 +7,12 @@ model Product {
 
   categoryID  Int?     // Foreign key ke tabel category
   category    Category? @relation(fields: [categoryID], references: [id])
+  orderItems  OrderItems[]
 
   createdAt   DateTime @default(now()) // Defaultnya waktu sekarang
   updatedAt   DateTime @updatedAt   // Update otomatis saat record diupdate
+
+  deletedAt   DateTime?  // Soft Delete
 
   @@map("products") // Nama tabel di database
 }

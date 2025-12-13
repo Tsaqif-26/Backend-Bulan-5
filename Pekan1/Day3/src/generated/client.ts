@@ -45,6 +45,16 @@ export { Prisma }
  */
 export type Category = Prisma.CategoryModel
 /**
+ * Model OrderItems
+ * 
+ */
+export type OrderItems = Prisma.OrderItemsModel
+/**
+ * Model Orders
+ * 
+ */
+export type Orders = Prisma.OrdersModel
+/**
  * Model Product
  * 
  */

@@ -1,0 +1,10 @@
+model Orders {
+    id          Int @id @default(autoincrement())
+    user_id     Int
+    total       Decimal @db.Decimal(10, 2)
+
+    orderItems  OrderItems[]
+    deletedAt   DateTime?
+
+    @@map("orders")
+}
