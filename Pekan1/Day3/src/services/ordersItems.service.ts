@@ -26,7 +26,7 @@ export const getOrderItemById = async (id: string) => {
 export const searchOrderItemsByOrder = async (orderId: number) => {
   return await prisma.orderItems.findMany({
     where: { orderId, deletedAt: null },
-    include: { products: true }
+    include: { product: true }
   })
 }
 
@@ -37,7 +37,7 @@ export const createOrderItem = async (orderId: number, productId: number, quanti
       productId,
       quantity
     },
-    include: { products: true }
+    include: { product: true }
   })
 }
 
@@ -46,7 +46,7 @@ export const updateOrderItem = async (id: string, quantity: number) => {
   return await prisma.orderItems.update({
     where: { id: numId },
     data: { quantity },
-    include: { products: true }
+    include: { product: true }
   })
 }
 

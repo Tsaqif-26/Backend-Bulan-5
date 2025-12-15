@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express'
 import { successResponse } from '../utils/response'
 import { createOrders, deleteOrders, getAllOrders, getOrdersById, searchOrdersByUser, updateOrders } from '../services/orders.service'
+import { checkout as checkoutOrder } from '../services/orders.service'
 
 export const getAll = async (_req: Request, res: Response) => {
     const orders = await getAllOrders()
@@ -70,5 +71,28 @@ export const remove = async (req: Request, res: Response) => {
         res,
         'Orders berhasil dihapus',
         removed
+    )
+}
+
+export interface OrderRequest extends Request {
+    userId: number;
+    total: number;
+    orderItems: OrderItem[];
+}
+
+export interface OrderItem {
+    productId: number;
+    quantity: number;
+}
+
+export const checkout = async (req: Request, res: Response) => {
+    const result = await checkoutOrder(req.body)
+
+    successResponse(
+        res,
+        'Order berhasil dibuat',
+        result,
+        null,
+        201
     )
 }

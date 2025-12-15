@@ -50,12 +50,17 @@ export type Category = Prisma.CategoryModel
  */
 export type OrderItems = Prisma.OrderItemsModel
 /**
- * Model Orders
+ * Model Order
  * 
  */
-export type Orders = Prisma.OrdersModel
+export type Order = Prisma.OrderModel
 /**
  * Model Product
  * 
  */
 export type Product = Prisma.ProductModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel

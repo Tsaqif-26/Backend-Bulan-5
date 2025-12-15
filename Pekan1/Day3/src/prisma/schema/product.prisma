@@ -1,18 +1,17 @@
 model Product {
-  id          Int      @id @default(autoincrement()) // Harus unik dan defaultnya auto increment
-  name        String
-  description String?  // Boleh null
-  price       Decimal  @db.Decimal(10, 2) 
-  stock       Int      @default(0) // Defaultnya 0
+    id          Int     @id @default(autoincrement())
+    name        String
+    description String?
+    price       Decimal @db.Decimal(10, 2)
+    stock       Int     @default(0)
 
-  categoryID  Int?     // Foreign key ke tabel category
-  category    Category? @relation(fields: [categoryID], references: [id])
-  orderItems  OrderItems[]
+    categoryId Int?
+    category   Category? @relation(fields: [categoryId], references: [id])
 
-  createdAt   DateTime @default(now()) // Defaultnya waktu sekarang
-  updatedAt   DateTime @updatedAt   // Update otomatis saat record diupdate
+    createdAt  DateTime     @default(now())
+    updatedAt  DateTime     @updatedAt
+    deletedAt  DateTime?
+    orderItems OrderItems[]
 
-  deletedAt   DateTime?  // Soft Delete
-
-  @@map("products") // Nama tabel di database
+    @@map("products")
 }
