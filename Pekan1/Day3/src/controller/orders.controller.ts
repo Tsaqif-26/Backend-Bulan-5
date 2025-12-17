@@ -41,8 +41,8 @@ export const search = async (req: Request, res: Response) => {
 }
 
 export const create = async (req: Request, res: Response) => {
-    const { user_id, total } = req.body
-    const orders = await createOrders(user_id, total)
+    const { userId, total } = req.body
+    const orders = await createOrders(userId, total)
     
     successResponse(
         res,
@@ -86,13 +86,21 @@ export interface OrderItem {
 }
 
 export const checkout = async (req: Request, res: Response) => {
-    const result = await checkoutOrder(req.body)
+    const user = req.user; // hasil dari middleware
+    if (!user) {
+        throw new Error("User tidak ditemukan");
+    }
+
+    const result = await checkoutOrder({
+        userId: user.id,              // ambil dari token
+        orderItems: req.body.orderItems
+    });
 
     successResponse(
-        res,
-        'Order berhasil dibuat',
-        result,
-        null,
+        res, 
+        "Order berhasil dibuat", 
+        result, 
+        null, 
         201
-    )
-}
+    );
+};

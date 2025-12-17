@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { validate } from '../utils/validator';
 import { checkout, create, getAll, getById, remove, search, update } from '../controller/orders.controller';
 import { createOrdersValidation, getOrdersByIdValidation } from '../middleware/orders.validation';
+import { authenticate } from '../middleware/auth.validation';
 
 const router = Router()
 
@@ -17,6 +18,6 @@ router.put('/:id', update);
 
 router.delete('/:id', remove);
 
-router.post('/checkout', checkout)
+router.post('/checkout', authenticate, checkout)
 
 export default router

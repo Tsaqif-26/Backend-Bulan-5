@@ -26,7 +26,7 @@ export const getOrdersById = async (id: string) => {
 
 export const searchOrdersByUser = async (userId: number) => {
   return await prisma.order.findMany({
-    where: { user_id: userId, deletedAt: null }
+    where: { userId: userId, deletedAt: null }
   })
 }
 
@@ -102,6 +102,9 @@ export const checkout = async (data: CreateOrder) => {
                 }
             })
         }
+
+        const user = await tx.user.findUnique({ where: { id: data.userId } });
+          if (!user) throw new Error("User not found");
 
         // 6. Create order + orderItems (nested write)
         const newOrder = await tx.order.create({

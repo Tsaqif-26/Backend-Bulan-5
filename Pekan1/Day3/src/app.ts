@@ -8,6 +8,7 @@ import productRouter from './routes/product.route'
 import categoryRouter from './routes/category.route'
 import ordersRouter from './routes/orders.route'
 import orderItemsRouter from './routes/orderItems.route'
+import authRouter from './routes/auth.route'
 
 const app: Application = express()
 
@@ -23,24 +24,6 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
   next()
 })
 
-app.use((req: Request, res: Response, next: NextFunction) => {
-  const apiKey = req.headers['x-api-key']
-  if(!apiKey) {
-    return res.status(401).json({
-      success: false,
-      message: 'Header X-API-KEY wajib diisi untuk mengakses API'
-    })
-  }
-
-  if(apiKey !== 'secret123') {
-    return res.status(401).json({
-      success: false,
-      message: 'API Key tidak valid'
-    })
-  }
-  next()
-})
-
 app.get('/', (_req: Request, res: Response) => {
     successResponse(
       res,
@@ -53,6 +36,7 @@ app.use('/api/food', productRouter)
 app.use('/api/category', categoryRouter)
 app.use('/api/orders', ordersRouter)
 app.use('/api/orderItems', orderItemsRouter)
+app.use('/api/auth', authRouter)
 
 app.get(/.*/, (req: Request, _res: Response) => {
   throw new Error(`Route ${req.originalUrl} tidak ditemukan`);
