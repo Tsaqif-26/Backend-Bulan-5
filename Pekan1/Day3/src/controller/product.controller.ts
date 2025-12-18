@@ -43,13 +43,19 @@ export const search = async (req: Request, res: Response) => {
 }
 
 export const create = async (req: Request, res: Response) => {
-  const { nama, deskripsi, harga, stock, categoryId } = req.body;
+  const file = req.file
+  if(!file) throw new Error("Gambar wajib diupload")
+  
+  const imageUrl = `/public/uploads/${file.filename}`
+
+  const { name, description, price, stock, categoryId } = req.body;
   const data = {
-    nama: String(nama),
-    harga: Number(harga),
+    name: String(name),
+    price: Number(price),
     stock: Number(stock),
     categoryId: Number(categoryId),
-    ...(deskripsi && {deskripsi: deskripsi})  
+    ...(description && {description: description}),
+    image: imageUrl  
   }
  
    const food = await createProduct(data);

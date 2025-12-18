@@ -2,8 +2,9 @@ model Product {
     id          Int     @id @default(autoincrement())
     name        String
     description String?
-    price       Decimal @db.Decimal(10, 2)
+    price       Int 
     stock       Int     @default(0)
+    image       String
 
     categoryId Int?
     category   Category? @relation(fields: [categoryId], references: [id])

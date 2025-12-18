@@ -6,7 +6,7 @@ export const getAllOrderItems = async () => {
   return await prisma.orderItems.findMany({
     where: { deletedAt: null },
     include: {
-      orders: true,
+      order: true,
       product: true
     }
   })
@@ -17,7 +17,7 @@ export const getOrderItemById = async (id: string) => {
   return await prisma.orderItems.findFirst({
     where: { id: numId, deletedAt: null },
     include: {
-      orders: true,
+      order: true,
       product: true
     }
   })

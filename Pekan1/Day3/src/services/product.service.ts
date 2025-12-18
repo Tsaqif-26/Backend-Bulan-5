@@ -14,7 +14,7 @@ export const getAllProducts = async (): Promise<{food: Product[], total: number}
 
 export const getProductById = async (id: string): Promise<Product> => {
         const numId = parseInt(id)
-        const menu = await prisma.product.findUnique({
+        const menu = await prisma.product.findFirst({
           where: {
             id: numId,
             deletedAt: null
@@ -48,7 +48,7 @@ export const searchProducts = async (name?: string, max_price?: number, min_pric
     }) 
 }
 
-export const createProduct = async (data: {name: string, description?: string, price: number, stock: number, categoryId?: number}): Promise<Product> => {
+export const createProduct = async (data: {name: string, description?: string, price: number, stock: number, categoryId?: number, image: string}): Promise<Product> => {
 
     return await prisma.product.create({
       data: {
@@ -56,7 +56,8 @@ export const createProduct = async (data: {name: string, description?: string, p
         description: data.description ?? null,
         price: data.price,
         stock: data.stock,
-        categoryID: data.categoryId ?? null
+        categoryId: data.categoryId ?? null,
+        image: data.image
       }
     }) // Alur aslinya
 
@@ -71,7 +72,6 @@ export const updateProduct = async (id: string, data: Partial<Product>): Promise
     return await prisma.product.update({
       where: {
         id: numId,
-        deletedAt: null
       },
       data
     })

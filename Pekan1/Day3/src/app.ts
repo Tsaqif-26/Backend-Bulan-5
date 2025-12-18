@@ -9,6 +9,7 @@ import categoryRouter from './routes/category.route'
 import ordersRouter from './routes/orders.route'
 import orderItemsRouter from './routes/orderItems.route'
 import authRouter from './routes/auth.route'
+import profileRouter from './routes/profile.route'
 
 const app: Application = express()
 
@@ -17,6 +18,7 @@ app.use(helmet())
 app.use(cors())
 app.use(morgan('dev'))
 app.use(express.json())
+app.use(express.static('public'))
 
 app.use((req: Request, _res: Response, next: NextFunction) => {
   console.log(`Request masuk: ${req.method} ${req.path}`);
@@ -37,6 +39,7 @@ app.use('/api/category', categoryRouter)
 app.use('/api/orders', ordersRouter)
 app.use('/api/orderItems', orderItemsRouter)
 app.use('/api/auth', authRouter)
+app.use('/api/profile', profileRouter)
 
 app.get(/.*/, (req: Request, _res: Response) => {
   throw new Error(`Route ${req.originalUrl} tidak ditemukan`);
