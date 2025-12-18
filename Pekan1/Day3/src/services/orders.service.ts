@@ -1,12 +1,64 @@
+import type { Order } from "../generated/client";
 import { getPrisma } from "../prisma"
 
 const prisma = getPrisma()
 
-export const getAllOrders = async () => {
-  return await prisma.order.findMany({
-    where: { deletedAt: null }
-  })
+interface FindAllParams {
+  page: number;
+  limit: number;
+  search?: {
+    customerName?: string;   
+    min_total?: number;
+    max_total?: number;
+  };
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
+
+interface OrderListResponse {
+  orders: Order[],
+  total: number, 
+  totalPages: number, 
+  currentPage: number
+}
+
+export const getAllOrders = async (params: FindAllParams): Promise<OrderListResponse> => {
+  const { page, limit, search, sortBy, sortOrder } = params
+
+  const skip = (page - 1) * limit
+
+  const whereClause: any = {
+    deletedAt: null
+  }
+  
+  if (search?.customerName) {
+    whereClause.user = { name: { contains: search.customerName, mode: 'insensitive' } }
+  }
+
+  if (search?.min_total || search?.max_total) {
+    whereClause.total = {}
+    if (search.min_total) whereClause.total.gte = search.min_total
+    if (search.max_total) whereClause.total.lte = search.max_total
+  }
+ 
+  const orders = await prisma.order.findMany({ 
+    skip,
+    take: limit,
+    where: whereClause,
+    orderBy: sortBy ? ({ [sortBy]: sortOrder || 'desc' } as any) : ({ createdAt: 'desc' } as any),
+    include: { user: true, orderItems: true }, 
+  })
+
+  const total = await prisma.order.count({ where: whereClause })
+
+  return {
+    orders,
+    total,
+    totalPages: Math.ceil(total / limit),
+    currentPage: page
+  }
+}
+
 
 export const getOrdersById = async (id: string) => {
   const numId = parseInt(id)
@@ -24,11 +76,11 @@ export const getOrdersById = async (id: string) => {
 }
 
 
-export const searchOrdersByUser = async (userId: number) => {
-  return await prisma.order.findMany({
-    where: { userId: userId, deletedAt: null }
-  })
-}
+// export const searchOrdersByUser = async (userId: number) => {
+//   return await prisma.order.findMany({
+//     where: { userId: userId, deletedAt: null }
+//   })
+// }
 
 export const createOrders = async (userId: number, total: number) => {
   return await prisma.order.create({

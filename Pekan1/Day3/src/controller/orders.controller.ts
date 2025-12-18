@@ -1,16 +1,34 @@
 import type { Request, Response } from 'express'
 import { successResponse } from '../utils/response'
-import { createOrders, deleteOrders, getAllOrders, getOrdersById, searchOrdersByUser, updateOrders } from '../services/orders.service'
+import { createOrders, deleteOrders, getAllOrders, getOrdersById, updateOrders } from '../services/orders.service'
 import { checkout as checkoutOrder } from '../services/orders.service'
 
-export const getAll = async (_req: Request, res: Response) => {
-    const orders = await getAllOrders()
-
+export const getAll = async (req: Request, res: Response) => {
+    const page = Number(req.query.page) || 1
+        const limit = Number(req.query.limit) || 10
+        const search = req.query.search as any
+        const sortBy = req.query.sortBy as string
+        const sortOrder = (req.query.sortOrder as 'asc' | 'desc' ) || 'desc'
+    
+        const result = await getAllOrders({
+          page,
+          limit,
+          search,
+          sortBy,
+          sortOrder
+        })
+    
+        const pagination = {
+          page: result.currentPage,
+          limit,
+          total: result.total,
+          totalPages: result.totalPages
+        }
     successResponse(
         res,
         'Order berhasil diambil',
-        orders,
-        null,
+        result.orders,
+        pagination,
         200
     )
 }
@@ -29,16 +47,16 @@ export const getById = async (req: Request, res: Response) => {
     )
 }
 
-export const search = async (req: Request, res: Response) => {
-    const userId = parseInt(req.query.userId as string)
-    const orders = await searchOrdersByUser(userId)
+// export const search = async (req: Request, res: Response) => {
+//     const userId = parseInt(req.query.userId as string)
+//     const orders = await searchOrdersByUser(userId)
 
-    successResponse(
-        res,
-        'Order ditemukan',
-        orders
-    )
-}
+//     successResponse(
+//         res,
+//         'Order ditemukan',
+//         orders
+//     )
+// }
 
 export const create = async (req: Request, res: Response) => {
     const { userId, total } = req.body

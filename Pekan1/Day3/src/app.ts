@@ -18,6 +18,7 @@ app.use(helmet())
 app.use(cors())
 app.use(morgan('dev'))
 app.use(express.json())
+app.set('query parser', 'extended') // wajib tambah ini biar bisa parse nested query params
 app.use(express.static('public'))
 
 app.use((req: Request, _res: Response, next: NextFunction) => {

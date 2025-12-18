@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../utils/validator';
-import { checkout, create, getAll, getById, remove, search, update } from '../controller/orders.controller';
+import { checkout, create, getAll, getById, remove, update } from '../controller/orders.controller';
 import { createOrdersValidation, getOrdersByIdValidation } from '../middleware/orders.validation';
 import { authenticate } from '../middleware/auth.validation';
 
@@ -10,7 +10,7 @@ router.get('/', getAll)
 
 router.get('/:id', validate(getOrdersByIdValidation), getById)
 
-router.get('/search', search);
+// router.get('/search', search);
 
 router.post('/',validate(createOrdersValidation), create)
 
