@@ -1,7 +1,6 @@
-import type { Order } from "../generated/client";
-import { getPrisma } from "../prisma"
-
-const prisma = getPrisma()
+import type { Order, Prisma } from "../generated/client";
+import { getPrisma } from "../prisma";
+import * as orderRepo from "../repositories/orders.repository"
 
 interface FindAllParams {
   page: number;
@@ -27,12 +26,12 @@ export const getAllOrders = async (params: FindAllParams): Promise<OrderListResp
 
   const skip = (page - 1) * limit
 
-  const whereClause: any = {
+  const whereClause: Prisma.OrderWhereInput = {
     deletedAt: null
   }
   
   if (search?.customerName) {
-    whereClause.user = { name: { contains: search.customerName, mode: 'insensitive' } }
+    whereClause.user = { username: { contains: search.customerName, mode: 'insensitive' } }
   }
 
   if (search?.min_total || search?.max_total) {
@@ -40,16 +39,14 @@ export const getAllOrders = async (params: FindAllParams): Promise<OrderListResp
     if (search.min_total) whereClause.total.gte = search.min_total
     if (search.max_total) whereClause.total.lte = search.max_total
   }
- 
-  const orders = await prisma.order.findMany({ 
-    skip,
-    take: limit,
-    where: whereClause,
-    orderBy: sortBy ? ({ [sortBy]: sortOrder || 'desc' } as any) : ({ createdAt: 'desc' } as any),
-    include: { user: true, orderItems: true }, 
-  })
 
-  const total = await prisma.order.count({ where: whereClause })
+   const sortCriteria: Prisma.OrderOrderByWithRelationInput = sortBy
+    ? { [sortBy]: sortOrder || "desc" }
+    : { createdAt: "desc" }
+ 
+  const orders = await orderRepo.list( skip, limit, whereClause, sortCriteria )
+
+  const total = await orderRepo.countAll( whereClause )
 
   return {
     orders,
@@ -60,19 +57,15 @@ export const getAllOrders = async (params: FindAllParams): Promise<OrderListResp
 }
 
 
-export const getOrdersById = async (id: string) => {
+export const getOrdersById = async (id: string): Promise<Order> => {
   const numId = parseInt(id)
-  return await prisma.order.findFirst({
-    where: { id: numId, deletedAt: null },
-    include: {
-      user: true,
-      orderItems: {
-        include: {
-          product: true
-        }
-      }
-    }
-  })
+  const order = await orderRepo.findById(numId)
+
+  if(!order) {
+    throw new Error("Order tidak ditemukan")
+  }
+
+  return order
 }
 
 
@@ -82,26 +75,19 @@ export const getOrdersById = async (id: string) => {
 //   })
 // }
 
-export const createOrders = async (userId: number, total: number) => {
-  return await prisma.order.create({
-    data: { userId: userId, total }
-  })
+export const createOrders = async (data: Prisma.OrderCreateInput): Promise<Order> => {
+  return await orderRepo.create( data )
 }
 
-export const updateOrders = async (id: string, total: number) => {
+export const updateOrders = async (id: string, data: Prisma.OrderUpdateInput): Promise<Order> => {
+  await getOrdersById(id)
   const numId = parseInt(id)
-  return await prisma.order.update({
-    where: { id: numId },
-    data: { total }
-  })
+  return await orderRepo.update( numId, data )
 }
 
-export const deleteOrders = async (id: string) => {
+export const deleteOrders = async (id: string): Promise<Order> => {
   const numId = parseInt(id)
-  return await prisma.order.update({
-    where: { id: numId },
-    data: { deletedAt: new Date() }
-  })
+  return await orderRepo.softDelete( numId )
 }
 
 export interface CreateOrder {
@@ -114,10 +100,17 @@ export interface orderItems {
   quantity: number;
 }
 
+const prisma = getPrisma()
+
 export const checkout = async (data: CreateOrder) => {
     return await prisma.$transaction(async (tx) => {
         let total = 0
-        const orderItemsData = []
+        
+        const orderItemsData = [] as {
+  productId: number
+  quantity: number
+}[]
+
 
         // 1. Loop orderItems → ambil product asli
         for (const item of data.orderItems) {

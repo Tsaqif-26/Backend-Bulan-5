@@ -1,36 +1,30 @@
-import { getPrisma } from "../prisma"
-
-const prisma = getPrisma()
+import * as categoryRepo from "../repositories/category.repository"
 
 export const getAllCategories = async () => {
-    return await prisma.category.findMany({
-        where: {deletedAt: null}
-    })
+    return await categoryRepo.findAll()
 }
 
 export const getCategoryById = async (id: string) => {
     const numId = parseInt(id)
 
-    return await prisma.category.findUnique({
-        where: { id: numId, deletedAt: null }
-    })
+    const category = await categoryRepo.findById(numId)
+
+  if (!category) {
+    throw new Error("Kategori tidak ditemukan")
+  }
+
+  return category
 }
 
 export const searchCategory = async (name: string) => {
-    return await prisma.category.findMany({
-        where: { name, deletedAt: null }
-    })
+    return await categoryRepo.searchByName(name)
 }
 
 export const createCategory = async (name: string) => {
-    const isExist = await prisma.category.findUnique({
-        where: { name, deletedAt: null }
-    }) 
+    const isExist = await categoryRepo.findByName(name) 
     if ( isExist ) throw new Error("Kategori sudah ada")
 
-    return await prisma.category.create({
-        data: { name }
-    })
+    return await categoryRepo.create({ name })
 }
 
 export const updateCategory = async (id: string, name: string) => {
@@ -38,19 +32,11 @@ export const updateCategory = async (id: string, name: string) => {
 
     const numId = parseInt(id)
 
-    return await prisma.category.update({
-        where: { id: numId , deletedAt: null},
-        data: { name } 
-    })
+    return await categoryRepo.update( numId, { name } )
 }
 
 export const deleteCategory = async (id: string) => {
     const numId = parseInt(id)
 
-    return await prisma.category.delete({
-        where: { 
-            id: numId,
-            deletedAt: null
-        }
-    }) 
+    return await categoryRepo.softDelete(numId)
 }

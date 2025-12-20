@@ -1,59 +1,28 @@
-import { getPrisma } from "../prisma"
-
-const prisma = getPrisma()
+import * as orderItemsRepo from "../repositories/orderItems.repository"
 
 export const getAllOrderItems = async () => {
-  return await prisma.orderItems.findMany({
-    where: { deletedAt: null },
-    include: {
-      order: true,
-      product: true
-    }
-  })
+  return await orderItemsRepo.list()
 }
 
 export const getOrderItemById = async (id: string) => {
   const numId = parseInt(id)
-  return await prisma.orderItems.findFirst({
-    where: { id: numId, deletedAt: null },
-    include: {
-      order: true,
-      product: true
-    }
-  })
+  return await orderItemsRepo.findById(numId)
 }
 
 export const searchOrderItemsByOrder = async (orderId: number) => {
-  return await prisma.orderItems.findMany({
-    where: { orderId, deletedAt: null },
-    include: { product: true }
-  })
+  return await orderItemsRepo.findByOrderId(orderId)
 }
 
 export const createOrderItem = async (orderId: number, productId: number, quantity: number) => {
-  return await prisma.orderItems.create({
-    data: {
-      orderId,
-      productId,
-      quantity
-    },
-    include: { product: true }
-  })
+  return await orderItemsRepo.create(orderId, productId, quantity)
 }
 
 export const updateOrderItem = async (id: string, quantity: number) => {
   const numId = parseInt(id)
-  return await prisma.orderItems.update({
-    where: { id: numId },
-    data: { quantity },
-    include: { product: true }
-  })
+  return await orderItemsRepo.update(numId, quantity)
 }
 
 export const deleteOrderItem = async (id: string) => {
   const numId = parseInt(id)
-  return await prisma.orderItems.update({
-    where: { id: numId },
-    data: { deletedAt: new Date() }
-  })
+  return await orderItemsRepo.softDelete(numId)
 }

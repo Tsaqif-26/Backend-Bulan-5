@@ -1,6 +1,5 @@
-import { getPrisma } from "../prisma"
-
-const prisma = getPrisma()
+import type { Profile } from "../generated/client"
+import * as profileRepo from "../repositories/profile.repository"
 
 export const createProfile = async (data: {
   gender: string
@@ -8,12 +7,13 @@ export const createProfile = async (data: {
   profile_picture_url: string
   name: string
   userId: number
-}) => {
-  return await prisma.profile.create({ data })
+}): Promise<Profile> => {
+  return profileRepo.create(data)
 }
 
-export const getProfileByUserId = async (userId: number) => {
-  return await prisma.profile.findUnique({ where: { userId } })
+
+export const getProfileByUserId = async (userId: number): Promise<Profile | null> => {
+  return await profileRepo.findByUserId(userId)
 }
 
 export const updateProfile = async (userId: number, data: Partial<{
@@ -21,13 +21,10 @@ export const updateProfile = async (userId: number, data: Partial<{
   address: string
   profile_picture_url: string
   name: string
-}>) => {
-  return await prisma.profile.update({
-    where: { userId },
-    data
-  })
+}>): Promise<Profile> => {
+  return await profileRepo.updateByUserId(userId, data)
 }
 
-export const deleteProfile = async (userId: number) => {
-  return await prisma.profile.delete({ where: { userId } })
+export const deleteProfile = async (userId: number): Promise<Profile> => {
+  return await profileRepo.deleteByUserId(userId)
 }
